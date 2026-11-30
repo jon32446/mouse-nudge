@@ -1,0 +1,3 @@
+#include "resource.h"
+
+IDI_MOUSE_NUDGE ICON "assets\\mouse-nudge.ico"

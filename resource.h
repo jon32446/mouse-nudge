@@ -1,0 +1,1 @@
+#define IDI_MOUSE_NUDGE 1
