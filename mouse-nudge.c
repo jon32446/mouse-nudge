@@ -3,7 +3,8 @@
 #include "resource.h"
 
 #define NUDGE_TIMER 1
-#define NUDGE_INTERVAL_MS 30000
+#define NUDGE_INTERVAL_MS 2000
+#define NUDGE_DISTANCE 5
 #define CLIENT_WIDTH 300
 #define CLIENT_HEIGHT 88
 
@@ -12,7 +13,7 @@ static HWND toggle_button;
 static BOOL running;
 static BOOL have_pointer_position;
 static POINT pointer_position;
-static LONG next_dx;
+static LONG next_delta;
 
 static BOOL request_awake(void)
 {
@@ -29,7 +30,7 @@ static void start_nudging(HWND window)
 
     running = TRUE;
     have_pointer_position = GetCursorPos(&pointer_position);
-    next_dx = 1;
+    next_delta = NUDGE_DISTANCE;
     SetWindowTextW(toggle_button, L"Stop");
     SetWindowTextW(window, request_awake() ? app_name :
                    L"Mouse Nudge - power request failed");
@@ -61,11 +62,12 @@ static void nudge_if_idle(HWND window)
             current.y == pointer_position.y) {
             INPUT input = {0};
             input.type = INPUT_MOUSE;
-            input.mi.dx = next_dx;
+            input.mi.dx = next_delta;
+            input.mi.dy = next_delta;
             input.mi.dwFlags = MOUSEEVENTF_MOVE;
 
             if (SendInput(1, &input, (int)sizeof input) == 1) {
-                next_dx = -next_dx;
+                next_delta = -next_delta;
                 have_pointer_position = GetCursorPos(&current);
             } else {
                 input_ok = FALSE;
